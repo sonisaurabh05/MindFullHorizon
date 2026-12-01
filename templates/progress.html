@@ -17,6 +17,7 @@
         <p class="lead">Your mood entries, screening scores and goals over time.</p>
         <div class="page-actions">
             <a class="btn btn-primary" href="{{ url_for('patient.assessment') }}">Take a screening</a>
+            <a class="btn btn-secondary" href="{{ url_for('patient.export_mood_csv') }}" download>Download mood history (CSV)</a>
         </div>
     </header>
 

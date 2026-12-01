@@ -2,7 +2,7 @@
 from .auth import auth_bp
 from .core import core_bp
 from .patient import patient_bp
-from . import patient_progress, patient_gamification  # noqa: F401  (attach routes and hooks to patient_bp)
+from . import patient_progress, patient_gamification, patient_export  # noqa: F401  (attach routes and hooks to patient_bp)
 from . import patient_safety_plan, patient_grounding_sleep, patient_reminders  # noqa: F401  (wellbeing tools on patient_bp)
 from .provider import provider_bp
 from .blog import blog_bp
