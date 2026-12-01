@@ -17,6 +17,7 @@
       <p class="lead">Write about your day or what is on your mind. Entries are saved to your account.</p>
       <div class="page-actions">
         <a class="btn btn-ghost btn-sm" href="{{ url_for('patient.patient_dashboard') }}">{{ icon('arrow-left') }} Back to dashboard</a>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('patient.export_journal_csv') }}" download>Download journal (CSV)</a>
       </div>
     </header>
 

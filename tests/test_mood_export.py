@@ -33,3 +33,22 @@ def test_export_neutralises_formula_cells(app, patient_client):
 def test_export_needs_patient_login(client, provider_client):
     assert client.get('/patient/export/mood.csv').status_code in (302, 401, 403)
     assert provider_client[0].get('/patient/export/mood.csv').status_code in (302, 401, 403)
+
+
+def test_journal_export_only_own_rows(app, patient_client, make_user):
+    from models import JournalEntry
+    client, uid = patient_client
+    other = make_user("patient")
+    with app.app_context():
+        db.session.add(JournalEntry(user_id=uid, title='Mine', content='my text'))
+        db.session.add(JournalEntry(user_id=other, title='Theirs', content='secret'))
+        db.session.commit()
+    resp = client.get('/patient/export/journal.csv')
+    body = resp.get_data(as_text=True)
+    assert resp.status_code == 200 and 'attachment' in resp.headers['Content-Disposition']
+    assert 'Mine' in body and 'secret' not in body
+
+
+def test_journal_export_needs_patient_login(client):
+    assert client.get('/patient/export/journal.csv').status_code in (302, 401, 403)
+
