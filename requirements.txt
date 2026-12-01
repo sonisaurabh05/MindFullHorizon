@@ -28,7 +28,7 @@ psycopg2-binary>=2.9.0,<3.0.0  # PostgreSQL driver for DATABASE_URL in productio
 
 # Server (SocketIO needs the eventlet worker, one process)
 gunicorn>=21.0.0,<22.0.0
-eventlet>=0.33.0,<1.0.0
+eventlet>=0.41.3,<1.0.0
 
 # AI and text
 google-genai>=1.0.0,<4.0.0           # replaces the end-of-life google-generativeai (O-12/AI-11, see docs/TRACKER.md)
