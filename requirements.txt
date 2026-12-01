@@ -3,7 +3,7 @@
 # Rule: add a package here only when code imports it; run `python scripts/scan_imports.py` before releases.
 
 # Web framework and extensions
-Flask>=2.3.0,<3.0.0
+Flask>=3.1.3,<4.0.0
 Werkzeug>=2.3.0,<3.0.0
 Flask-WTF>=1.1.0,<2.0.0
 Flask-SQLAlchemy>=3.0.0,<4.0.0
