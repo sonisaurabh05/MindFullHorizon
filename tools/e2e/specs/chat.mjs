@@ -1,7 +1,8 @@
 // Chat starters: each is a real turn (user bubble, then reply), Print/Copy exist, print media hides the input.
 import { launch, login, B } from '../lib.mjs';
 const SHOT = process.env.SHOTS || '.';
-const { browser, page } = await launch('light', process.env.REDUCED || 'no-preference');
+const { browser, ctx, page } = await launch('light', process.env.REDUCED || 'no-preference');
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(ok ? 'PASS' : 'FAIL', name, extra); if (!ok) failed++; };
 
@@ -26,12 +27,19 @@ for (let i = 0; i < buttons.length; i++) {
   const reply = (await page.locator('.msg-bot .msg-text').last().textContent()) || '';
   check(`reply bubble ${i}`, reply.length > 40, `${Date.now() - t0}ms`);
   check(`pending gone ${i}`, (await page.locator('.msg-pending').count()) === 0);
-  check(`copy/print buttons ${i}`, (await page.locator('.msg-bot').last().locator('.msg-actions button').count()) === 2);
+  // Saved answers also get a Listen button (when the browser can speak), so check by name, not by count.
+  const actions = page.locator('.msg-bot').last().locator('.msg-actions');
+  const named = name => actions.getByRole('button', { name, exact: true }).count();
+  check(`copy/print buttons ${i}`, (await named('Copy')) === 1 && (await named('Print')) === 1);
   const note = await page.locator('.msg-bot').last().locator('.msg-note').allTextContents();
   console.log('   note:', note.join('|') || '(none)');
 }
 const bottom = await page.evaluate(() => { const l = document.getElementById('chat-messages'); return l.scrollHeight - l.scrollTop - l.clientHeight; });
 check('scrolled to newest', bottom < 4, String(bottom));
+const last = page.locator('.msg-bot').last();
+await last.getByRole('button', { name: 'Copy', exact: true }).click();
+const copied = await page.evaluate(() => navigator.clipboard.readText());
+check('copy puts the reply on the clipboard', copied === (await last.locator('.msg-text').textContent()));
 await page.screenshot({ path: SHOT + '/chat-screen.png', fullPage: true });
 
 // free text still works (fallback or AI), as a normal turn
@@ -51,7 +59,8 @@ check('form hidden in print', !(await page.locator('#chat-form').isVisible()));
 check('header hidden in print', !(await page.locator('.site-header').isVisible()));
 check('print head shown', await page.locator('#chat-print-head').isVisible());
 check('messages shown in print', (await page.locator('.msg-user').first().isVisible()));
-check('disclaimer in print', /AI-generated, not advice/.test(await page.locator('#chat-print-head').textContent()));
+// The wording follows whether student text may reach a model (templates/chat.html); the demo server has it off.
+check('disclaimer in print', /(AI-generated|Saved answers), not advice/.test(await page.locator('#chat-print-head').textContent()));
 await page.screenshot({ path: SHOT + '/chat-print.png', fullPage: true });
 await page.emulateMedia({ media: 'screen' });
 check('page errors', page.errors.length === 0, JSON.stringify(page.errors));
