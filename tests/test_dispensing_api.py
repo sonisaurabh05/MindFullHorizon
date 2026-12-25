@@ -101,7 +101,8 @@ def test_desk_routes_flow(app, make_user, make_doctor, desk_client, admin_client
     assert base.post('/admin/api/dispensing/lookup', json={'number': number}).status_code == 403
     assert base.get('/admin/api/dispensing/queue').status_code == 403
     assert desk.get('/admin/api/dispensing/queue').get_json()['items'] == []
-    assert desk.post('/admin/api/dispensing/lookup', json={'number': number[:-1] + 'Z'}).get_json()['error'] in ('bad_number', 'not_found')
+    wrong = number[:-1] + ('Y' if number.endswith('Z') else 'Z')  # must differ from the real number
+    assert desk.post('/admin/api/dispensing/lookup', json={'number': wrong}).get_json()['error'] in ('bad_number', 'not_found')
     assert desk.post(f'/admin/api/dispensing/{rx}/prepare').status_code == 404  # not queued, not looked up
     assert desk.post('/admin/api/dispensing/lookup', json={'number': number}).get_json()['rx_id'] == rx
     plan = desk.post(f'/admin/api/dispensing/{rx}/prepare', json={}).get_json()
