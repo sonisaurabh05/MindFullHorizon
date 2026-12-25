@@ -147,9 +147,9 @@ class Prescription(db.Model):
     tpg_context = db.Column(db.String(10), nullable=True)
     same_condition_attested = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     diagnosis = db.Column(EncryptedText, nullable=True)  # O-04b: free text, encrypted at rest
-    allergies_status = db.Column(db.String(12), nullable=True)
+    allergies_status = db.Column(db.String(20), nullable=True)
     allergies = db.Column(EncryptedText, nullable=True)  # O-04b
-    current_meds_status = db.Column(db.String(12), nullable=True)
+    current_meds_status = db.Column(db.String(20), nullable=True)
     current_meds = db.Column(EncryptedText, nullable=True)  # O-04b
     warnings_ack = db.Column(db.JSON, nullable=True)
     consent_version = db.Column(db.String(20), nullable=True)
