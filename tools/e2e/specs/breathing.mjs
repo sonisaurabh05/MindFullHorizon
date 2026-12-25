@@ -98,7 +98,8 @@ for (const scheme of ['light', 'dark']) {
   await g.page.goto(B + '/');
   if (await g.page.getByRole('button', { name: 'Essential only' }).isVisible()) await g.page.getByRole('button', { name: 'Essential only' }).click();
   const box = await g.page.locator('.home-help').boundingBox();
-  if (scheme === 'light') check(box.width <= 280 && box.height <= 200, `landing helpline card compact: ${Math.round(box.width)}x${Math.round(box.height)}`);
+  // 220, not 200: with Linux fonts (CI) the card is one line taller (207px) than on Windows or macOS.
+  if (scheme === 'light') check(box.width <= 280 && box.height <= 220, `landing helpline card compact: ${Math.round(box.width)}x${Math.round(box.height)}`);
   const links = await g.page.locator('.home-help a[href^="tel:"]').evaluateAll(a => a.map(x => x.getAttribute('href')));
   check(links.length === 3, 'three tel links: ' + links.join(' '));
   await g.page.screenshot({ path: SHOTS + `/landing-${scheme}.png` });
